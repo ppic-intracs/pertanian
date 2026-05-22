@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal & Realisasi Kegiatan Pertanian 2026</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2d5016 0%, #3a7d23 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .progress-container {
+            background: #f5f5f5;
+            padding: 20px 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid #ddd;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .activity-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .activity-item.completed {
+            border-left-color: #4CAF50;
+            background: #e8f5e9;
+        }
+
+        .activity-item.in-progress {
+            border-left-color: #FF9800;
+            background: #fff3e0;
+        }
+
+        .activity-item.upcoming {
+            border-left-color: #2196F3;
+        }
+
+        .checkbox-wrapper {
+            flex-shrink: 0;
+            padding-top: 3px;
+        }
+
+        .custom-checkbox {
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            accent-color: #4CAF50;
+        }
+
+        .activity-details {
+            flex-grow: 1;
+        }
+
+        .activity-label {
+            font-weight: 700;
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .activity-label .icon {
+            font-size: 20px;
+        }
+
+        .activity-dates {
+            display: flex;
+            gap: 20px;
+            font-size: 14px;
+            color: #666;
+            flex-wrap: wrap;
+        }
+
+        .date-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .date-label {
+            font-weight: 600;
+            color: #999;
+        }
+
+        .duration-badge {
+            background: #2196F3;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: auto;
+        }
+
+        .status-completed {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-in-progress {
+            background: #FF9800;
+            color: white;
+        }
+
+        .status-upcoming {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .activity-dates {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .status-badge {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+
+        .reset-btn {
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .reset-btn:hover {
+            background: #d32f2f;
+        }
+
+        .summary {
+            background: #e3f2fd;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1976D2;
+        }
+
+        .summary-label {
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌾 Jadwal & Realisasi Kegiatan Menanam Cabe</h1>
+            <p>Tahun 2026 - Monitoring Kegiatan Harian</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-info">
+                <span>Progress Keseluruhan</span>
+                <span id="progress-text">0 dari 12 selesai</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%">0%</div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="summary">
+                <div class="summary-item">
+                    <div class="summary-value" id="total-activities">12</div>
+                    <div class="summary-label">Total Kegiatan</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="completed-count">0</div>
+                    <div class="summary-label">Selesai</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-value" id="pending-count">12</div>
+                    <div class="summary-label">Belum Dilakukan</div>
+                </div>
+            </div>
+
+            <ul class="activity-list" id="activity-list">
+                <!-- Activities will be inserted here by JavaScript -->
+            </ul>
+
+            <button class="reset-btn" onclick="resetAll()">🔄 Reset Semua Checklist</button>
+        </div>
+    </div>
+
+    <script>
+        const activities = [
+            {
+                id: 1,
+                label: "Mulai semai",
+                icon: "🌱",
+                start: "19/04/2026",
+                end: "02/05/2026",
+                duration: 14,
+                completed: false
+            },
+            {
+                id: 2,
+                label: "Tumbuh 2 daun",
+                icon: "🌿",
+                start: "02/05/2026",
+                end: "23/05/2026",
+                duration: 21,
+                completed: false
+            },
+            {
+                id: 3,
+                label: "Pindah tanam",
+                icon: "🌾",
+                start: "23/05/2026",
+                end: "30/05/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 4,
+                label: "Pupuk 1 NPK 16",
+                icon: "🧪",
+                start: "30/05/2026",
+                end: "06/06/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 5,
+                label: "Pupuk 2 NPK 16 ABACEL 1",
+                icon: "🧪",
+                start: "06/06/2026",
+                end: "13/06/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 6,
+                label: "Pupuk 3 NPK Grower",
+                icon: "🧪",
+                start: "13/06/2026",
+                end: "20/06/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 7,
+                label: "Semprot 2 ABACEL",
+                icon: "💦",
+                start: "20/06/2026",
+                end: "27/06/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 8,
+                label: "Pupuk 4 NPK Grower & 16 (2:1)",
+                icon: "🧪",
+                start: "27/06/2026",
+                end: "04/07/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 9,
+                label: "Pupuk 5 NPK Grower ABACEL 3",
+                icon: "🧪",
+                start: "04/07/2026",
+                end: "11/07/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 10,
+                label: "Pupuk 6 NPK Grower dan 16 (3:1)",
+                icon: "🧪",
+                start: "11/07/2026",
+                end: "18/07/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 11,
+                label: "Panen, Pupuk 7 NPK Grower ABACEL 4",
+                icon: "🌾",
+                start: "18/07/2026",
+                end: "25/07/2026",
+                duration: 7,
+                completed: false
+            },
+            {
+                id: 12,
+                label: "Panen, Pupuk 8 NPK Grower",
+                icon: "🌾",
+                start: "25/07/2026",
+                end: "01/08/2026",
+                duration: 7,
+                completed: false
+            }
+        ];
+
+        function getStatus(activity) {
+            const today = new Date();
+            const endDate = new Date(activity.end.split('/').reverse().join('-'));
+            
+            if (activity.completed) return 'completed';
+            if (endDate < today) return 'in-progress';
+            return 'upcoming';
+        }
+
+        function renderActivities() {
+            const list = document.getElementById('activity-list');
+            list.innerHTML = '';
+
+            activities.forEach(activity => {
+                const status = getStatus(activity);
+                const li = document.createElement('li');
+                li.className = `activity-item ${status}`;
+                
+                li.innerHTML = `
+                    <div class="checkbox-wrapper">
+                        <input type="checkbox" 
+                               class="custom-checkbox" 
+                               id="activity-${activity.id}"
+                               ${activity.completed ? 'checked' : ''}
+                               onchange="toggleActivity(${activity.id})">
+                    </div>
+                    <div class="activity-details">
+                        <div class="activity-header">
+                            <div class="activity-label">
+                                <span class="icon">${activity.icon}</span>
+                                ${activity.label}
+                            </div>
+                            <span class="status-badge status-${status}">
+                                ${status === 'completed' ? '✓ Selesai' : status === 'in-progress' ? '⏳ Terlambat' : '📅 Akan Datang'}
+                            </span>
+                        </div>
+                        <div class="activity-dates">
+                            <div class="date-item">
+                                <span class="date-label">Mulai:</span>
+                                <span>${activity.start}</span>
+                            </div>
+                            <div class="date-item">
+                                <span class="date-label">Selesai:</span>
+                                <span>${activity.end}</span>
+                            </div>
+                            <div class="date-item">
+                                <span class="duration-badge">${activity.duration} hari</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                list.appendChild(li);
+            });
+
+            updateProgress();
+        }
+
+        function toggleActivity(id) {
+            const activity = activities.find(a => a.id === id);
+            if (activity) {
+                activity.completed = !activity.completed;
+                renderActivities();
+                saveData();
+            }
+        }
+
+        function updateProgress() {
+            const completed = activities.filter(a => a.completed).length;
+            const total = activities.length;
+            const percentage = Math.round((completed / total) * 100);
+
+            document.getElementById('progress-fill').style.width = percentage + '%';
+            document.getElementById('progress-fill').textContent = percentage + '%';
+            document.getElementById('progress-text').textContent = `${completed} dari ${total} selesai`;
+            document.getElementById('completed-count').textContent = completed;
+            document.getElementById('pending-count').textContent = total - completed;
+        }
+
+        function saveData() {
+            localStorage.setItem('agriculturalActivities', JSON.stringify(activities));
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('agriculturalActivities');
+            if (saved) {
+                const savedActivities = JSON.parse(saved);
+                savedActivities.forEach((saved, index) => {
+                    if (activities[index]) {
+                        activities[index].completed = saved.completed;
+                    }
+                });
+            }
+        }
+
+        function resetAll() {
+            if (confirm('Apakah Anda yakin ingin reset semua checklist?')) {
+                activities.forEach(a => a.completed = false);
+                renderActivities();
+                saveData();
+            }
+        }
+
+        // Initialize
+        loadData();
+        renderActivities();
+    </script>
+</body>
+</html>
